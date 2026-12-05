@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Main-Class: de.hass.passwortmanager334.Main
+Class-Path: de.hass.passwortmanager334.Main
+
