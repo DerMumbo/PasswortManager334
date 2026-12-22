@@ -7,6 +7,7 @@ import de.hass.passwortmanager334.util.FileManager;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.awt.event.ActionEvent;
@@ -24,11 +25,12 @@ public class MainWindow {
     private static final Dimension FILES_ELECTION_LABEL_SIZE = new Dimension(300,30);
     private static final Color FRAME_BACKGROUND_COLOR = Color.gray;
     private static final Color PANEL_BACKGROUND_COLOR = Color.darkGray;
-    private static final Dimension PANEL_SIZE = new Dimension(400,600);
+    private static final Dimension PANEL_SIZE = new Dimension(400,550);
 
     private final JFrame FRAME = new JFrame();
     private final JPanel PANEL = new JPanel();
     private boolean doDelete = false;
+    private final int entryLimit = 13;
     public MainWindow(){
         FRAME.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         FRAME.setVisible(true);
@@ -55,12 +57,17 @@ public class MainWindow {
         JPanel filePanel = new JPanel();
         filePanel.setName("filePanel");
         filePanel.setBackground(PANEL_BACKGROUND_COLOR);
+        EmptySpacePanel emptySpacePanel = new EmptySpacePanel(300,200,PANEL_BACKGROUND_COLOR);
+        JLabel iconLabel = new JLabel(FileManager.loadImageFromRessources("PW334Logo.png"));
+        iconLabel.setPreferredSize(new Dimension(300,195)) ;
+        emptySpacePanel.add(iconLabel);
+        emptySpacePanel.updateUI();
         FileSelectionLabel fileLabel = new FileSelectionLabel("Datei:",300,50);
-        JTextField fileField = new JTextField();
+        TextInputField fileField = new TextInputField();
         fileField.setPreferredSize(FILES_ELECTION_LABEL_SIZE);
 
         FileSelectionLabel pwdLabel = new FileSelectionLabel("Passwort:",300,50);
-        JTextField pwdField = new JTextField();
+        TextInputField pwdField = new TextInputField();
         pwdField.setPreferredSize(FILES_ELECTION_LABEL_SIZE);
 
         PWButton confirmButton = new PWButton("Bestätigen",200,50);
@@ -85,7 +92,7 @@ public class MainWindow {
             }
         });
 
-
+        filePanel.add(emptySpacePanel);
         filePanel.add(fileLabel);
         filePanel.add(fileField);
         filePanel.add(pwdLabel);
@@ -104,12 +111,12 @@ public class MainWindow {
         FRAME.setContentPane(PANEL);
         PANEL.setName("MainPANEL");
         PANEL.setBackground(FRAME_BACKGROUND_COLOR);
-
         addEntriesToMainPanel(false);
         addButtonsToMainPanel();
 
         FRAME.setContentPane(PANEL);
         FRAME.pack();
+        PANEL.getGraphics().drawImage(FileManager.loadImageFromRessources("PW334Background.png").getImage(),0,0,null);
     }
 
     private void addEntriesToMainPanel(boolean withDelete){
@@ -144,75 +151,76 @@ public class MainWindow {
         addEntryButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
-                Arrays.stream(PANEL.getComponents()).forEach(component -> {
-                    component.setVisible(false);
-                    component.setEnabled(false);
-                });
-                PANEL.updateUI();
 
-                JPanel newPanel = new JPanel();
-                newPanel.setName("newPanel");
-                newPanel.setPreferredSize(PANEL_SIZE);
-                newPanel.setBackground(PANEL_BACKGROUND_COLOR);
-                NameLabel nameLabel = new NameLabel("Name:");
-                NameLabel pwdLabel = new NameLabel("Passwort:");
-                NameLabel urlLabel = new NameLabel("Url:");
-                NameLabel commentLabel = new NameLabel("Kommentar:");
+                if(Main.getEntryList().size() <= entryLimit){
+                    Arrays.stream(PANEL.getComponents()).forEach(component -> {
+                        component.setVisible(false);
+                        component.setEnabled(false);
+                    });
+                    PANEL.updateUI();
 
-                NameTextField nameField = new NameTextField();
-                NameTextField pwdField = new NameTextField();
-                NameTextField urlField = new NameTextField();
-                NameTextField commentField = new NameTextField();
+                    JPanel newPanel = new JPanel();
+                    newPanel.setName("newPanel");
+                    newPanel.setPreferredSize(PANEL_SIZE);
+                    newPanel.setBackground(PANEL_BACKGROUND_COLOR);
+                    NameLabel nameLabel = new NameLabel("Name:");
+                    NameLabel pwdLabel = new NameLabel("Passwort:");
+                    NameLabel urlLabel = new NameLabel("Url:");
+                    NameLabel commentLabel = new NameLabel("Kommentar:");
+
+                    TextInputField nameField = new TextInputField();
+                    TextInputField pwdField = new TextInputField();
+                    TextInputField urlField = new TextInputField();
+                    TextInputField commentField = new TextInputField();
+
+                    PWButton confirmButton = new PWButton("Bestätigen",200,30);
+                    confirmButton.addActionListener(new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent actionEvent) {
+                            Entry entry = new Entry(nameField.getText(),
+                                    pwdField.getText(),
+                                    urlField.getText(),
+                                    commentField.getText());
+
+                            newPanel.setEnabled(false);
+                            newPanel.setVisible(false);
+
+                            PANEL.remove(newPanel);
+                            PANEL.updateUI();
+                            Main.addEntryToList(entry);
+                            log(Main.getEntryList().toString());
+                            addEntriesToMainPanel(false);
+                            addButtonsToMainPanel();
+                        }
+                    });
+                    PWButton abortButton = new PWButton("Abbruch",200,30);
+                    abortButton.addActionListener(new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent actionEvent) {
+                            newPanel.setEnabled(false);
+                            newPanel.setVisible(false);
+                            PANEL.remove(newPanel);
+                            PANEL.updateUI();
+                            addEntriesToMainPanel(false);
+                            addButtonsToMainPanel();
+                        }
+                    });
 
 
-               PWButton confirmButton = new PWButton("Bestätigen",200,30);
-                confirmButton.addActionListener(new ActionListener() {
-                    @Override
-                    public void actionPerformed(ActionEvent actionEvent) {
-                        Entry entry = new Entry(nameField.getText(),
-                                pwdField.getText(),
-                                urlField.getText(),
-                                commentField.getText());
-
-                        newPanel.setEnabled(false);
-                        newPanel.setVisible(false);
-
-                        PANEL.remove(newPanel);
-                        PANEL.updateUI();
-                        Main.addEntryToList(entry);
-                        log(Main.getEntryList().toString());
-                        addEntriesToMainPanel(false);
-                        addButtonsToMainPanel();
-                    }
-                });
-                PWButton abortButton = new PWButton("Abbruch",200,30);
-                abortButton.addActionListener(new ActionListener() {
-                    @Override
-                    public void actionPerformed(ActionEvent actionEvent) {
-                        newPanel.setEnabled(false);
-                        newPanel.setVisible(false);
-                        PANEL.remove(newPanel);
-                        PANEL.updateUI();
-                        addEntriesToMainPanel(false);
-                        addButtonsToMainPanel();
-                    }
-                });
-
-
-                newPanel.add(nameLabel);
-                newPanel.add(nameField);
-                newPanel.add(pwdLabel);
-                newPanel.add(pwdField);
-                newPanel.add(urlLabel);
-                newPanel.add(urlField);
-                newPanel.add(commentLabel);
-                newPanel.add(commentField);
-                newPanel.add(confirmButton);
-                newPanel.add(abortButton);
-                newPanel.updateUI();
-                PANEL.add(newPanel);
-                PANEL.updateUI();
-
+                    newPanel.add(nameLabel);
+                    newPanel.add(nameField);
+                    newPanel.add(pwdLabel);
+                    newPanel.add(pwdField);
+                    newPanel.add(urlLabel);
+                    newPanel.add(urlField);
+                    newPanel.add(commentLabel);
+                    newPanel.add(commentField);
+                    newPanel.add(confirmButton);
+                    newPanel.add(abortButton);
+                    newPanel.updateUI();
+                    PANEL.add(newPanel);
+                    PANEL.updateUI();
+                }
             }
         });
 

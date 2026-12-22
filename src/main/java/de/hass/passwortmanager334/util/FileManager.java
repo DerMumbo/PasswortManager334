@@ -1,10 +1,15 @@
 package de.hass.passwortmanager334.util;
 
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import java.awt.image.BufferedImage;
 import java.io.*;
 
 import static de.hass.passwortmanager334.util.Logger.log;
 
 public class FileManager {
+
+    private static final String PATH_PREFIX = "/de/hass/passwortmanager334/";
 
     public static void writeFile(String path, byte[] content){
         try{
@@ -30,6 +35,7 @@ public class FileManager {
         }catch (Exception e){
             log("something went wrong reading file " + path);
             return new byte[]{};
+
         }
     }
 
@@ -44,5 +50,17 @@ public class FileManager {
             log("file doesnt exists!");
             return false;
         }
+    }
+
+    public static ImageIcon loadImageFromRessources(String name){
+        try{
+            ImageIcon background = new ImageIcon(FileManager.class.getResource(PATH_PREFIX + name));
+            return background;
+        }catch (Exception e){
+            log(e.getLocalizedMessage());
+            log("Konnte Bild nicht finden: " + name);
+            return new ImageIcon();
+        }
+
     }
 }
